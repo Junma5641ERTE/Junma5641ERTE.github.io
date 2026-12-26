@@ -504,7 +504,8 @@
       text-transform: uppercase;
     }
 
-    .pub-award {
+    .pub-award,
+    .pub-code {
       display: inline-block;
       padding: 0.3rem 0.8rem;
       background: var(--bg-gray);
@@ -514,6 +515,17 @@
       border-radius: 6px;
       margin-top: 0.5rem;
       border: 1px solid var(--border);
+    }
+
+    .pub-code svg {
+      vertical-align: -0.15em;
+      margin-right: 0.2rem;
+    }
+
+    .pub-code:hover,
+    .pub-code:focus-visible {
+      color: var(--primary);
+      border-color: currentColor;
     }
 
     .pub-metrics {
@@ -1380,6 +1392,10 @@
               <span class="metric-pill">Topology optimization</span>
             </div>
             <div class="pub-award">ACCM-2023 Best Paper Award</div>
+            <a class="pub-code" href="assets/cmame-2024-matlab.zip" download title="Download the independent reimplementation with 3D examples (ZIP, 2.5 MB)">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+              Updated MATLAB code
+            </a>
           </div>
         </li>
         <li class="pub-item">
