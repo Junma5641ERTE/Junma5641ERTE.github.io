@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>论文后续工作（含代码） · CMAME 2024 · Jun Ma</title>
+<meta name="description" content="瞬态动力拓扑优化的论文后续工作，提供 MATLAB 重建代码、三维结果、CPU 计时与 GPU 求解试验。">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header class="top">
+<div class="wrap head">
+ <div class="tools"><a class="brand" href="/">Jun Ma</a><span class="divider"></span><a href="/#publications">← 论文列表</a></div>
+ <nav aria-label="页内导航">
+  <a href="#results">复现结果</a><a href="#solver">CPU 求解</a><a href="#gpu">GPU 试验</a>
+  <a class="lang" lang="en" href="./?lang=en">English</a>
+ </nav>
+</div>
+</header>
+<main class="wrap">
+<article>
+<div class="printtop"><b>Jun Ma &nbsp; / &nbsp; CMAME 2024</b><span>论文后续工作报告 &nbsp; · &nbsp; 1 / 2</span></div>
+<div class="hero">
+<div>
+ <div class="kicker">CMAME 2024 &nbsp; / &nbsp; 论文后续工作（含代码）</div>
+ <h1>瞬态动力拓扑优化</h1>
+ <p class="lead">这项后续研究用 MATLAB 重新实现三维悬臂梁算例，比较稀疏求解器的速度，改进降阶计算，并检验时间步数对优化结果的影响。</p>
+ <p class="notice"><strong>论文发表后补充的复现代码。</strong>原始程序已不可用，部分论文结果尚未复现。代码尚非最终版，最终版本待更新。</p>
+ <div class="actions">
+  <a class="main" href="report-zh.pdf" id="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H5V3h1m8 0v5h5M9 12h6m-6 4h6"/></svg>阅读报告 · PDF</a>
+  <a href="cmame-2024-matlab.zip" download id="package"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>MATLAB 代码 · ZIP</a>
+ </div>
+ <p class="sub screen" style="margin-top:12px">ZIP 内含源代码、已保存的设计与核验脚本。 <span id="zipsize">5.2 MB</span></p>
+</div>
+<figure class="fig">
+ <div class="pic">
+  <span class="figcap">三维悬臂梁 · 750 个时间步</span>
+  <img src="tall_fom.webp" alt="240 mm 高、体积分数 35% 的全阶悬臂梁" id="beam" fetchpriority="high">
+ </div>
+ <div class="picnav" role="group" aria-label="梁高和体积分数"><button type="button" aria-pressed="true" data-i="0">240 mm · 35%</button><button type="button" aria-pressed="false" data-i="1">160 mm · 35%</button><button type="button" aria-pressed="false" data-i="2">240 mm · 15%</button></div>
+ <figcaption class="picfoot"><span id="cap" aria-live="polite">全阶 · 300 轮</span><a href="viewer.html?lang=zh&amp;model=0" id="open3d">查看三维模型 ↗</a></figcaption>
+</figure>
+</div>
+<div class="source"><span><strong>Xiao, Ma, Gao et al. (2024).</strong> Primal–dual on-the-fly reduced-order modeling for large-scale transient dynamic topology optimization. <em>Computer Methods in Applied Mechanics and Engineering</em> 428, 117099.</span><a href="https://doi.org/10.1016/j.cma.2024.117099">论文原文 ↗</a></div>
+<section class="section" id="results">
+ <div class="kicker">01 &nbsp; / &nbsp; 复现进展</div>
+ <h2>加密到 750 步，结果变了多少？</h2>
+ <div class="cols">
+ <div class="block">
+ <p>表 8 报告的 100 步全阶柔度为 <strong>0.0911</strong>。重建的 240 mm 高梁在 100 步下得到 1.143090。改用 750 步从均匀初值重新优化，柔度只变化了 <strong>+0.165%</strong>。</p>
+ <p>论文的绝对柔度、原始拓扑与加速比仍未复现。网格、体积分数、阻尼和支撑的具体实施方式均含重建假设。下方给出部分对照试验。</p>
+ </div>
+ <div>
+ <table aria-label="全阶优化结果">
+ <thead><tr><th>竖向梁高</th><th>100 步</th><th>750 步</th></tr></thead>
+ <tbody><tr><td>240 mm</td><td>1.143090</td><td>1.144977</td></tr><tr><td>160 mm</td><td>2.327291</td><td>2.329372</td></tr></tbody>
+ </table>
+ <p class="sub">全阶柔度，体积分数 35%。750 步下，240 mm 高梁达到 300 轮上限，尚未收敛。160 mm 高梁在第 176 轮达到阈值。</p>
+ </div></div>
+ <div class="prose" style="margin-top:23px">
+ <h3>为什么要核对边界条件</h3>
+ <p style="max-width:none">同一根 240 mm 高的实心梁承受 100 kN 脉冲时，将四个固定点扩为四块 40 × 40 mm 的支撑面，750 步柔度从 0.92867 降至 0.29044。再把集中力分布到 80 × 40 mm 的区域，柔度降至 0.16327。这说明结果对边界条件敏感，原程序的具体实现仍待核实。</p>
+ </div>
+ <div class="printonly settings"><h3>建模与核验</h3><p>主网格在 400 × 160 × 240 mm 梁上采用 20 × 8 × 12 个八节点六面体单元。弹性模量 200 GPa，泊松比 0.3，密度 7,800 kg/m³。自由端下缘中点受向下的半正弦脉冲，加载 1/30 s，总时长 1 s。目标为各步 uᵀKu 之和除以时间步数。整梁独立复核得到 1.14497653。</p></div>
+ <div class="more"><a href="summary.csv" download>优化结果 · CSV ↓</a><a href="viewer.html?lang=zh">对比九组三维结构 ↗</a></div>
+</section>
+</article>
+<article>
+<div class="printtop"><b>Jun Ma &nbsp; / &nbsp; CMAME 2024</b><span>论文后续工作报告 &nbsp; · &nbsp; 2 / 2</span></div>
+<section class="section" id="solver">
+ <div class="kicker">02 &nbsp; / &nbsp; CPU 实现</div>
+ <h2>每轮设计只分解一次矩阵</h2>
+ <div class="cols">
+ <div class="block">
+ <p>论文描述了逐单元预条件共轭梯度法（PCG）。针对这批网格，后续实现组装稀疏 Newmark 等效矩阵，并在每轮设计中做一次 Cholesky 分解。</p>
+ <pre>H = K + (2/Δt) C + (4/Δt²) M</pre>
+ <p>同一轮设计里，每个时间步只需更换右端项。正向与伴随求解共用分解结果，密度改变后才重新分解。早期补充代码已采用该方法，本次新增同条件计时。</p>
+ </div>
+ <div>
+ <h3>单次设计评价的 CPU 秒数</h3>
+ <table aria-label="同条件 CPU 计时">
+ <thead><tr><th>时间步</th><th>PCG</th><th>Cholesky</th><th>耗时比</th></tr></thead>
+ <tbody><tr><td>100</td><td>21.36</td><td>0.85</td><td>25.2×</td></tr><tr><td>750</td><td>129.49</td><td>5.84</td><td>22.2×</td></tr></tbody></table>
+ <p class="sub">每项一次。相同均匀初值，3,816 个独立自由度，含全阶正向、伴随与梯度计算。耗时比按未舍入时间计算。</p>
+ <p class="sub" style="margin-top:10px">GNU Octave 11.3.0 · AMD EPYC 9V45 · 单线程 BLAS。尚未在 MATLAB 实测。</p>
+ <div class="more"><a href="ebe.csv" download>计时与误差数据 · CSV ↓</a></div>
+ </div>
+ </div>
+ <hr>
+ <div class="cols">
+  <div class="block"><h3>用同一组基重算完整时程</h3><p>SROM/IB 建立六个基向量后，新实现固定这组基，重新积分完整的正向时程，并用同一组基解伴随方程。在同一末次设计上，柔度相对误差从 1.60 × 10⁻⁵ 降至 4.33 × 10⁻¹²。</p></div>
+  <div class="block"><h3>750 步完整优化</h3><p>全阶计算用了 1,618.33 秒 CPU 时间，降阶计算用了 59.69 秒，含末次全阶复算。两组均达到 300 轮上限。27.1 倍是这两组本地计算的耗时比，不能据此推算相对原始程序的提速。</p></div>
+ </div>
+</section>
+
+<section class="section" id="gpu">
+ <div class="kicker">03 &nbsp; / &nbsp; GPU 加速探索</div>
+ <h2>GPU 能否加快正向求解？</h2>
+ <div class="cols">
+  <div class="block">
+   <p>MATLAB 原型把稀疏矩阵和状态向量保留在显存中，每个 Newmark 时间步用 Jacobi 预条件共轭梯度法求解。时间步前后相依，适合并行的是每步内部的稀疏矩阵乘法和向量运算。</p>
+   <p><strong>仅完成 CPU 数值核验。</strong>原型只计算固定设计的正向响应，尚未实现 GPU 伴随和完整优化。GPU 硬件耗时和加速比仍待实测。</p>
+  </div>
+  <div class="block">
+   <h3>在 MATLAB 中试运行</h3>
+   <pre>data = load('run750/tall_fom.mat','r');
+q = gpu_newmark_pilot('gpu',data.r);
+disp([q.relJ q.relProbe q.relEnergy])</pre>
+   <p class="sub">需要 Parallel Computing Toolbox 和受支持的 NVIDIA 显卡。改用 <code>&apos;cpu&apos;</code> 可做 CPU 核验。750 步末次设计上，CPU 原型与 Cholesky 参考结果的柔度相对差为 1.65 × 10⁻¹³。</p>
+   <div class="more"><a href="gpu_cpu_check.csv" download>三组小网格 CPU 核验 · CSV ↓</a></div>
+  </div>
+ </div>
+ <div class="prose" style="margin-top:24px">
+  <h3>下一步试验与参考资料</h3>
+  <p style="max-width:none">下一步在相同条件下比较 CPU 与 GPU 的 PCG 求解，计入数据传输和同步开销。随后可在较大网格上测试 <a href="https://docs.nvidia.com/cuda/cudss/latest/getting_started.html">NVIDIA cuDSS</a> 稀疏分解复用和多重网格预条件方法。</p>
+  <ul class="sub">
+   <li>MathWorks · <a href="https://www.mathworks.com/help/parallel-computing/work-with-sparse-arrays-on-a-gpu.html">Sparse GPU arrays</a> · <a href="https://www.mathworks.com/help/matlab/ref/pcg.html">pcg</a></li>
+   <li>Herrero-Pérez &amp; Martínez Castejón (2021) · <a href="https://doi.org/10.1016/j.advengsoft.2021.103006">Multi-GPU acceleration of large-scale density-based topology optimization</a></li>
+   <li>Qi, Zhao &amp; Wang (2025) · <a href="https://doi.org/10.32604/cmes.2025.070769">An Efficient GPU Solver for Maximizing Fundamental Eigenfrequency in Large-Scale Three-Dimensional Topology Optimization</a></li>
+  </ul>
+ </div>
+</section>
+<div class="printonly end"><strong>复现代码与核验数据</strong> &nbsp; <a href="https://junma5641erte.github.io/cmame-2024/zh.html">junma5641erte.github.io/cmame-2024/</a><br>论文发表后补充的研究版本，尚非最终版，最终版本待更新。</div>
+</article>
+</main>
+<footer class="wrap foot"><a href="/#publications">← Jun Ma · 论文列表</a><span>论文发表后补充的非最终版研究代码</span><a href="#">回到页首 ↑</a></footer>
+<script>
+const models=[["tall_fom", 0, "240 mm · 35%", "全阶 · 300 轮", "240 mm 高、体积分数 35% 的全阶悬臂梁"], ["wide_fom", 4, "160 mm · 35%", "全阶 · 176 轮", "160 mm 高、体积分数 35% 的全阶悬臂梁"], ["truss_ib", 7, "240 mm · 15%", "SROM/IB 降阶 · 300 轮", "240 mm 高、体积分数 15% 的六基降阶悬臂梁"]];
+const buttons=Array.from(document.querySelectorAll('.picnav button'));
+buttons.forEach((button,i)=>button.addEventListener("click",()=>{
+  const [file,id,label,info,alt]=models[i];
+  buttons.forEach((other,k)=>other.setAttribute('aria-pressed',String(i===k)));
+  const img=document.getElementById('beam');
+  img.src=file+'.webp';img.alt=alt;
+  document.getElementById('cap').textContent=info;
+  document.getElementById('open3d').href='viewer.html?lang=zh&model='+id;
+}));
+</script>
+</body></html>
