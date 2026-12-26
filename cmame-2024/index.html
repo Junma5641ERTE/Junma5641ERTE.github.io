@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Follow-up work (with code) · CMAME 2024 · Jun Ma</title>
-<script>if(new URLSearchParams(location.search).get('lang')==='zh')location.replace('./zh.html'+location.hash)</script><meta name="description"  content="A post-publication MATLAB reconstruction of transient topology optimization, with CPU benchmarks, 3D models and an experimental GPU solver.">
+<script>if(new URLSearchParams(location.search).get('lang')==='zh')location.replace('./zh.html'+location.hash)</script><meta name="description"  content="A Tesla T4 versus CPU benchmark for 3D transient topology optimization, with an English report and an earlier MATLAB reconstruction.">
 <link rel="alternate" hreflang="zh-CN" href="zh.html">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
@@ -13,29 +13,29 @@
 <div class="wrap head">
  <div class="tools"><a class="brand" href="/">Jun Ma</a><span class="divider"></span><a href="/#publications">← Publications</a></div>
  <nav aria-label="On this page">
-  <a href="#results">Results</a><a href="#solver">CPU solver</a><a href="#gpu">GPU pilot</a>
+  <a href="#gpu">GPU benchmark</a><a href="#results">Earlier study</a><a href="#solver">CPU solver</a>
   <a class="lang" lang="zh-CN" href="zh.html">中文</a>
  </nav>
 </div>
 </header>
 <main class="wrap">
 <article>
-<div class="printtop"><b>Jun Ma &nbsp; / &nbsp; CMAME 2024</b><span>Post-publication research report &nbsp; · &nbsp; 1 / 2</span></div>
+<div class="printtop"><b>Jun Ma &nbsp; / &nbsp; CMAME 2024</b><span>Post-publication research report</span></div>
 <div class="hero">
 <div>
- <div class="kicker">CMAME 2024 &nbsp; / &nbsp; Follow-up work (with code)</div>
+ <div class="kicker">CMAME 2024 &nbsp; / &nbsp; Follow-up study &nbsp; / &nbsp; GPU benchmark</div>
  <h1>Transient topology optimization</h1>
- <p class="lead">This MATLAB reconstruction revisits the 3D cantilever problem. It tests a faster sparse solver, refines the reduced model and checks how time resolution changes the optimized design.</p>
- <p class="notice"><strong>Preliminary code, added after publication.</strong> The original source is unavailable. This reconstruction is incomplete. A final version will follow.</p>
+ <p class="lead">For the reconstructed 3D cantilever, the Python/CuPy solver on an NVIDIA Tesla T4 took <strong>554 seconds</strong>, compared with 1,223 seconds for a sparse CPU solver. That gives a <strong>2.21× speedup</strong> in this test.</p>
+ <p class="notice"><strong>Both runs stopped at 300 iterations before convergence.</strong> The timing compares two solver implementations on the same machine. The study has yet to reproduce the paper’s compliance of 0.0911.</p>
  <div class="actions">
-  <a class="main" href="report-en.pdf" id="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H5V3h1m8 0v5h5M9 12h6m-6 4h6"/></svg>Read report · PDF</a>
-  <a href="cmame-2024-matlab.zip" download id="package"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>MATLAB code · ZIP</a>
+  <a class="main" href="gpu-benchmark-en.pdf" hreflang="en" id="gpu-report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H5V3h1m8 0v5h5M9 12h6m-6 4h6"/></svg>GPU benchmark · PDF</a>
+  <a href="#gpu">See results ↓</a>
  </div>
- <p class="sub screen" style="margin-top:12px">ZIP includes source files, saved designs and verification scripts. <span id="zipsize">5.2 MB</span></p>
+ <p class="sub screen" style="margin-top:15px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline">Earlier study <a href="report-en.pdf" id="report">Report · PDF</a> <a href="cmame-2024-matlab.zip" download id="package">Preliminary MATLAB code · ZIP (<span id="zipsize">5.2 MB</span>)</a></p>
 </div>
 <figure class="fig">
  <div class="pic">
-  <span class="figcap">3D cantilever  ·  750 steps</span>
+  <span class="figcap">Earlier study · 3D cantilever · 750 steps</span>
   <img src="tall_fom.webp" alt="Full-order cantilever, height 240 mm, 35% volume" id="beam" fetchpriority="high">
  </div>
  <div class="picnav" role="group" aria-label="Beam height and volume fraction"><button type="button" aria-pressed="true" data-i="0">240 mm · 35%</button><button type="button" aria-pressed="false" data-i="1">160 mm · 35%</button><button type="button" aria-pressed="false" data-i="2">240 mm · 15%</button></div>
@@ -43,8 +43,27 @@
 </figure>
 </div>
 <div class="source"><span><strong>Xiao, Ma, Gao et al. (2024).</strong> Primal–dual on-the-fly reduced-order modeling for large-scale transient dynamic topology optimization. <em>Computer Methods in Applied Mechanics and Engineering</em> 428, 117099.</span><a href="https://doi.org/10.1016/j.cma.2024.117099">Original paper ↗</a></div>
-<section class="section" id="results">
- <div class="kicker">01 &nbsp; / &nbsp; Reproduction status</div>
+<section class="section" id="gpu" style="border-top:0">
+ <div class="kicker">01 &nbsp; / &nbsp; Full-order GPU benchmark</div>
+ <h2>300 design evaluations on one Colab machine</h2>
+ <div class="cols">
+  <div class="block">
+   <p>Each evaluation covered <strong>750 forward and 750 adjoint steps</strong> on the same 20 × 8 × 12 mesh with 3,816 independent degrees of freedom. Both runs started at a uniform relative density of 35%.</p>
+   <p>The Intel Xeon CPU used sparse Cholesky factorization (CHOLMOD) with single-threaded BLAS. The Tesla T4 used dense state transitions in CuPy. The wall-time ratio includes the effect of changing algorithms as well as hardware.</p>
+  </div>
+  <div>
+   <table aria-label="Full-order wall times for the two Python implementations">
+    <thead><tr><th>Solver</th><th>Total</th><th>Mean per design</th></tr></thead>
+    <tbody><tr><td>CPU · CHOLMOD</td><td>1,222.81 s</td><td>4.076 s</td></tr>
+    <tr><td>T4 · CuPy</td><td>554.27 s</td><td>1.848 s</td></tr></tbody>
+   </table>
+   <p class="sub">One timed run per implementation. Both ended at <strong>J = 1.144976534</strong>. The maximum relative difference in compliance across all 300 evaluations was 3.30 × 10⁻¹¹. The largest proposed density change of 0.002705 exceeded the 0.001 tolerance.</p>
+  </div>
+ </div>
+ <div class="more"><a href="gpu-benchmark-en.pdf" hreflang="en">Read the GPU benchmark report · PDF ↗</a></div>
+</section>
+<section class="section" id="results" style="border-top:1px solid var(--line)">
+ <div class="kicker">02 &nbsp; / &nbsp; Earlier study · MATLAB reconstruction</div>
  <h2>What changed at 750 time steps?</h2>
  <div class="cols">
  <div class="block">
@@ -63,19 +82,20 @@
  <p style="max-width:none">On a solid 240 mm beam under the same 100 kN pulse, moving from four fixed nodes to four 40 × 40 mm support patches reduced 750-step compliance from 0.92867 to 0.29044. Spreading the load over 80 × 40 mm reduced it to 0.16327. These tests isolate sensitivity to the boundary model. They do not identify the original implementation.</p>
  </div>
  <div class="printonly settings"><h3>Model and checks</h3><p>The main mesh uses 20 × 8 × 12 eight-node bricks on a 400 × 160 × 240 mm beam. Steel properties are 200 GPa, Poisson ratio 0.3 and 7,800 kg/m³. A downward half-sine pulse acts at the mid-point of the lower free edge for 1/30 s. The time horizon is 1 s. The objective is the mean of uᵀKu over the time increments. A separate whole-beam check gave 1.14497653.</p></div>
+ <p class="notice"><strong>Preliminary MATLAB reconstruction.</strong> The original source is unavailable. The earlier ZIP contains the reconstruction and checks. The final version is pending.</p>
  <div class="more"><a href="summary.csv" download>Optimization results · CSV ↓</a><a href="viewer.html?lang=en">Compare nine 3D designs ↗</a></div>
 </section>
 </article>
 <article>
-<div class="printtop"><b>Jun Ma &nbsp; / &nbsp; CMAME 2024</b><span>Post-publication research report &nbsp; · &nbsp; 2 / 2</span></div>
+<div class="printtop"><b>Jun Ma &nbsp; / &nbsp; CMAME 2024</b><span>Post-publication research report</span></div>
 <section class="section" id="solver">
- <div class="kicker">02 &nbsp; / &nbsp; CPU implementation</div>
+ <div class="kicker">03 &nbsp; / &nbsp; Earlier study · CPU implementation</div>
  <h2>One factorization per design</h2>
  <div class="cols">
  <div class="block">
  <p>The paper describes element-by-element preconditioned conjugate gradients (PCG). For the meshes tested here, the follow-up implementation assembles the sparse Newmark matrix and factors it once with Cholesky.</p>
  <pre>H = K + (2/Δt) C + (4/Δt²) M</pre>
- <p>Only the right-hand side changes during each time sweep. Both the forward and adjoint solves reuse the factors until the density changes. The earlier supplement already used this approach. This update measures its effect.</p>
+ <p>Only the right-hand side changes during each time sweep. Both the forward and adjoint solves reuse the factors until the density changes. These timings come from the earlier GNU Octave study.</p>
  </div>
  <div>
  <h3>CPU seconds per design evaluation</h3>
@@ -94,26 +114,16 @@
  </div>
 </section>
 
-<section class="section" id="gpu">
- <div class="kicker">03 &nbsp; / &nbsp; Experimental GPU path</div>
- <h2>Can the forward solve benefit from a GPU?</h2>
- <div class="cols">
-  <div class="block">
-   <p>The MATLAB pilot keeps sparse matrices and state vectors on the device. It uses Jacobi-preconditioned conjugate gradients at each Newmark step. The steps depend on one another, so the GPU parallelizes the sparse matrix products and vector operations within each step.</p>
-   <p><strong>CPU validation only.</strong> The pilot covers one fixed design and the forward response. It has no GPU adjoint or optimization loop. Hardware timing and any GPU speedup remain open questions.</p>
-  </div>
-  <div class="block">
-   <h3>Try the pilot in MATLAB</h3>
-   <pre>data = load('run750/tall_fom.mat','r');
-q = gpu_newmark_pilot('gpu',data.r);
-disp([q.relJ q.relProbe q.relEnergy])</pre>
-   <p class="sub">Requires Parallel Computing Toolbox and a supported NVIDIA GPU. Use <code>&apos;cpu&apos;</code> for a CPU check. On the 750-step final design, the CPU pilot and Cholesky reference differed by 1.65 × 10⁻¹³ in relative compliance.</p>
-   <div class="more"><a href="gpu_cpu_check.csv" download>Three small-mesh CPU checks · CSV ↓</a></div>
-  </div>
+<section class="section" id="pilot">
+ <div class="kicker">04 &nbsp; / &nbsp; Earlier study · MATLAB pilot</div>
+ <h2>The forward-only MATLAB prototype</h2>
+ <div class="block">
+  <p style="max-width:none">The earlier MATLAB prototype used Jacobi-preconditioned conjugate gradients on a fixed design. Its CPU check agreed with the 750-step Cholesky reference to a relative compliance difference of 1.65 × 10⁻¹³. <strong>MATLAB GPU performance remains untested.</strong> The T4 results above come from a separate Python implementation.</p>
  </div>
+ <div class="more"><a href="gpu_cpu_check.csv" download>Earlier CPU checks · CSV ↓</a></div>
  <div class="prose" style="margin-top:24px">
   <h3>Next experiments and related work</h3>
-  <p style="max-width:none">Compare the same PCG algorithm on CPU and GPU, including transfers and synchronization. Then test sparse factor reuse with <a href="https://docs.nvidia.com/cuda/cudss/latest/getting_started.html">NVIDIA cuDSS</a> and multigrid preconditioning on larger meshes.</p>
+  <p style="max-width:none">A matched PCG comparison on CPU and GPU would help isolate the hardware effect. Larger meshes also warrant tests of sparse factor reuse with <a href="https://docs.nvidia.com/cuda/cudss/latest/getting_started.html">NVIDIA cuDSS</a> and multigrid preconditioning.</p>
   <ul class="sub">
    <li>MathWorks · <a href="https://www.mathworks.com/help/parallel-computing/work-with-sparse-arrays-on-a-gpu.html">Sparse GPU arrays</a> · <a href="https://www.mathworks.com/help/matlab/ref/pcg.html">pcg</a></li>
    <li>Herrero-Pérez &amp; Martínez Castejón (2021) · <a href="https://doi.org/10.1016/j.advengsoft.2021.103006">Multi-GPU acceleration of large-scale density-based topology optimization</a></li>
@@ -124,7 +134,7 @@ disp([q.relJ q.relProbe q.relEnergy])</pre>
 <div class="printonly end"><strong>Source code and verification data</strong> &nbsp; <a href="https://junma5641erte.github.io/cmame-2024/">junma5641erte.github.io/cmame-2024/</a><br>Preliminary post-publication reconstruction. The final version is pending.</div>
 </article>
 </main>
-<footer class="wrap foot"><a href="/#publications">← Jun Ma · Publications</a><span>Preliminary post-publication research code</span><a href="#">Back to top ↑</a></footer>
+<footer class="wrap foot"><a href="/#publications">← Jun Ma · Publications</a><span>Preliminary post-publication study</span><a href="#">Back to top ↑</a></footer>
 <script>
 const models=[["tall_fom", 0, "240 mm · 35%", "Full order · 300 iterations", "Full-order cantilever, height 240 mm, 35% volume"], ["wide_fom", 4, "160 mm · 35%", "Full order · 176 iterations", "Full-order cantilever, height 160 mm, 35% volume"], ["truss_ib", 7, "240 mm · 15%", "SROM/IB · 300 iterations", "Six-vector reduced model, height 240 mm, 15% volume"]];
 const buttons=Array.from(document.querySelectorAll('.picnav button'));
